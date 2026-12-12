@@ -55,6 +55,36 @@ A step-by-step walkthrough for solving the **Bandit** wargame from OverTheWire, 
 
 ---
 
+## Level 13 → Level 14
+* **Goal:** Log into the `bandit14` user account using the private SSH key (`sshkey.private`) provided in the `bandit13` home directory instead of a standard password.
+* **Commands:**
+  ```bash
+  # On the remote server (bandit13), display the private key content:
+  cat sshkey.private
+
+  # Copy the entire output (including BEGIN and END lines), exit back to your local machine, and save it:
+  nano bandit14.key
+  chmod 600 bandit14.key
+
+  # Connect directly to bandit14 from your local terminal:
+  ssh -i bandit14.key bandit14@bandit.labs.overthewire.org -p 2220
+  ```
+* **Key Takeaway:** OverTheWire blocks local SSH connections from `localhost` to conserve server resources, requiring you to copy `sshkey.private` to your local client machine first. SSH clients strictly require private key files to have restricted permissions (`chmod 600`—read/write for the owner only) before allowing authentication via the `-i` (identity file) flag.
+
+---
+
+## Level 14 → Level 15
+* **Goal:** Retrieve the password for `bandit14` from `/etc/bandit_pass/bandit14` and submit it over a local TCP connection to port `30000` on `localhost` to receive the password for `bandit15`.
+* **Commands:**
+  ```bash
+  cat /etc/bandit_pass/bandit14 | nc localhost 30000
+  # Or interactively:
+  nc localhost 30000
+  ```
+* **Key Takeaway:** Because Level 13 granted access via an SSH key rather than a text password, the plaintext password for `bandit14` is stored in `/etc/bandit_pass/bandit14` (readable only by the `bandit14` user). The `nc` (Netcat) utility establishes raw TCP/UDP network connections, allowing data to be piped directly into a listening local service port.
+
+---
+
 ## 📝 Command Notes & Glossary (Level 10 – 13)
 
 * **`base64`:** Encodes binary data into readable ASCII characters or decodes Base64 text back into its original form using the `-d` (decode) flag.
@@ -67,3 +97,9 @@ A step-by-step walkthrough for solving the **Bandit** wargame from OverTheWire, 
 * **`bunzip2`:** Decompresses files that were compressed using `bzip2` (`.bz2`).
 * **`tar` (Tape Archive):** Bundles multiple files into a single archive or extracts files from an archive using `-x` (extract) and `-f` (file).
 * **`&&` (AND Operator):** Chains two commands together so the second command runs only if the first command succeeds without errors.
+* * **`ssh -i` (Identity File):** Specifies the path to a private key file used for public-key authentication instead of entering a password.
+* **`chmod 600` (Change Mode):** Sets file permissions so that only the file owner can read (`4`) and write (`2`) the file, protecting private keys from unauthorized access.
+* **`/etc/bandit_pass/`:** A protected system directory on the Bandit server where each level's plaintext password is stored and restricted exclusively to its corresponding user.
+* **`nc` (Netcat):** A versatile networking utility used to read from and write to network connections over TCP or UDP protocols.
+* **`localhost` (`127.0.0.1`):** The standard loopback hostname that refers back to the current machine itself, used to communicate with locally hosted services.
+* **`|` (Pipe Operator):** Redirects the standard output (`stdout`) of the command on the left directly into the standard input (`stdin`) of the command on the right.
